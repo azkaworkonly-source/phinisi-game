@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Phinisi Tana Beru</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Tempat canvas Three.js -->
+  <div id="app"></div>
+
+  <!-- ===== HUD (tampilan saat bermain) ===== -->
+  <div id="hud" class="hidden">
+    <div id="objective" class="panel">
+      <div class="lbl">Tujuan</div>
+      <div id="objTitle"></div>
+      <div id="objSub"></div>
+    </div>
+
+    <div id="stats">
+      <div class="pill">🔨 Rakit <span id="stBuild">0</span>/<span id="stTotal">11</span></div>
+      <div class="pill">🐟 Ikan <span id="stFish">0</span></div>
+      <div class="pill">📜 Info <span id="stInfo">0</span>/<span id="stInfoTotal">16</span></div>
+      <div class="pill hidden" id="pillBuoy">🚩 Pelampung <span id="stBuoy">0</span>/<span id="stBuoyTotal">5</span></div>
+      <div class="pill">⏱ <span id="stTime">0:00</span></div>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="lockHint" class="hidden">Klik layar untuk mengendalikan kamera</div>
+
+    <div id="speedo" class="panel hidden">
+      <div class="lbl">Kecepatan</div>
+      <div><span id="speedVal">0.0</span> knot</div>
+    </div>
+
+    <div id="keys" class="panel">
+      <b>WASD</b> jalan · <b>Shift</b> lari · <b>Mouse</b> lihat · <b>E/Klik</b> aksi · <b>H</b> petunjuk · <b>Esc</b> jeda
+    </div>
+  </div>
+
+  <!-- ===== Antarmuka memancing ===== -->
+  <div id="fishUI" class="hidden">
+    <div id="fishMsg" class="panel"></div>
+    <div id="reel" class="hidden">
+      <div id="meter"><div id="zone"></div><div id="hookMark"></div></div>
+      <div id="progWrap"><div id="progBar"></div></div>
+    </div>
+    <button id="fishCancel" class="secondary touch-only">Berhenti</button>
+  </div>
+
+  <!-- ===== Kontrol layar sentuh (HP/tablet) ===== -->
+  <div id="touchUI" class="hidden">
+    <div id="stick"><div id="knob"></div></div>
+    <button id="hintBtn" class="round secondary">?</button>
+    <button id="actBtn" class="round">E</button>
+  </div>
+
+  <div id="toast"></div>
+  <div id="fade"></div>
+
+  <!-- ===== Layar & jendela ===== -->
+  <div id="startScreen" class="overlay">
+    <div class="card">
+      <h1>Phinisi</h1>
+      <div class="sub">Pesisir Tana Beru, Bulukumba, Sulawesi Selatan</div>
+      <p>Tana Beru adalah kampung para pembuat kapal Phinisi. Punggawa (kepala tukang) memintamu merakit Phinisi pertamamu, meluncurkannya ke laut, lalu berlayar.</p>
+      <ul>
+        <li><b>Merakit:</b> bagian kapal berserakan di pasir. Arahkan titik tengah layar ke bagian yang benar, lalu tekan <b>E</b> atau klik.</li>
+        <li><b>Berlayar:</b> setelah kapal diluncurkan, gunakan <b>W/S</b> untuk maju/mundur dan <b>A/D</b> untuk berbelok.</li>
+        <li><b>Memancing:</b> pergi ke jembatan kayu bertanda <i>Tempat Memancing</i> di tepi pantai.</li>
+        <li><b>Belajar:</b> naiki tangga rumah panggung dan tekan <b>E</b> untuk masuk. Di dalamnya ada papan informasi tentang Tana Beru dan Phinisi.</li>
+      </ul>
+      <div id="loadMsg" class="sub">Memuat dunia 3D…</div>
+      <div class="row"><a href="gallery.html" class="btn-link">Galeri Aset 3D</a><button id="startBtn" disabled>Mulai</button></div>
+    </div>
+  </div>
+
+  <div id="pauseScreen" class="overlay hidden">
+    <div class="card">
+      <h2>Jeda</h2>
+      <p>Permainan dijeda.</p>
+      <div class="row"><button id="resumeBtn">Lanjut Bermain</button></div>
+    </div>
+  </div>
+
+  <div id="factModal" class="overlay hidden">
+    <div class="card">
+      <div class="sub">Terpasang ✓</div>
+      <h2 id="factTitle"></h2>
+      <p id="factText"></p>
+      <div class="row"><button id="factBtn">Lanjut ▸</button></div>
+    </div>
+  </div>
+
+  <div id="catchModal" class="overlay hidden">
+    <div class="card">
+      <div class="sub" id="catchRarity"></div>
+      <div class="fish-icon">🐟</div>
+      <h2 id="catchName"></h2>
+      <p id="catchWeight" class="weight"></p>
+      <p id="catchFact"></p>
+      <div class="row"><button id="catchBtn">Lanjut Memancing</button></div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="overlay hidden">
+    <div class="card info-card">
+      <div class="sub" id="infoHouse"></div>
+      <h2 id="infoTitle"></h2>
+      <div id="infoBody"></div>
+      <div class="row"><button id="infoBtn">Tutup</button></div>
+    </div>
+  </div>
+
+  <div id="endScreen" class="overlay hidden">
+    <div class="card">
+      <h1>Pelayaran Berhasil!</h1>
+      <div class="stars" id="stars">★★★</div>
+      <p id="endStats"></p>
+      <p>Pada 2017, UNESCO menetapkan <i>Pinisi, seni pembuatan perahu di Sulawesi Selatan</i> sebagai Warisan Budaya Takbenda dunia.</p>
+      <div class="row">
+        <button id="againBtn" class="secondary">Main Lagi</button>
+        <button id="continueBtn">Lanjut Berlayar</button>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    Three.js dimuat dari CDN sebagai modul, lalu diletakkan di window.THREE.
+    Setelah itu file JavaScript game dimuat satu per satu (urutan penting).
+    Dengan cara ini index.html tetap bisa dibuka langsung (klik dua kali) tanpa server.
+  -->
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { Sky } from 'three/addons/objects/Sky.js';
+    window.THREE = THREE;
+    window.Sky = Sky;
+
+    const files = ['js/data.js', 'js/world.js', 'js/ship.js', 'js/houses.js', 'js/player.js',
+                   'js/fishing.js', 'js/sailing.js', 'js/game.js'];
+    try {
+      for (const f of files) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = f; s.onload = resolve; s.onerror = () => reject(f);
+          document.body.appendChild(s);
+        });
+      }
+    } catch (f) {
+      document.getElementById('loadMsg').textContent = 'Gagal memuat ' + f + '. Pastikan folder js/ ada di samping index.html.';
+    }
+  </script>
+</body>
+</html>

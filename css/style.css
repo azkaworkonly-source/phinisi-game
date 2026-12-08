@@ -1,0 +1,193 @@
+/* ===== Phinisi Tana Beru — gaya tampilan ===== */
+:root {
+  --maroon: #9e3a24;
+  --maroon-dark: #6e2717;
+  --wood: #6e4826;
+  --gold: #e0a526;
+  --cream: #fbf3e3;
+  --ink: #3a2614;
+  --ink-soft: #5b4330;
+  --panel: rgba(37, 22, 10, .72);
+  --good: #2e6e4a;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #87b7cf; color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  user-select: none; -webkit-user-select: none;
+}
+#app canvas { display: block; touch-action: none; }
+.hidden { display: none !important; }
+body:not(.touch) .touch-only { display: none !important; }
+body.touch #keys { display: none; }
+
+/* ---------- Panel & pill ---------- */
+.panel {
+  background: var(--panel); color: #fbefd9; border-radius: 12px;
+  padding: 10px 14px; backdrop-filter: blur(4px);
+}
+.lbl {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--gold); font-weight: 700;
+}
+.pill {
+  background: var(--panel); color: #fbefd9; border-radius: 999px;
+  padding: 6px 12px; font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+
+/* ---------- HUD ---------- */
+#objective {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px;
+  max-width: min(380px, calc(100vw - 24px)); border-left: 5px solid var(--gold);
+}
+#objTitle { font-size: 16px; font-weight: 700; margin: 3px 0 2px; }
+#objSub { font-size: 13px; line-height: 1.4; opacity: .9; }
+
+#stats {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px;
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 50vw;
+}
+
+#crosshair {
+  position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.45);
+  pointer-events: none;
+}
+#prompt {
+  position: fixed; left: 50%; top: calc(50% + 28px); transform: translateX(-50%);
+  background: rgba(251, 243, 227, .95); color: var(--ink); font-weight: 700; font-size: 15px;
+  padding: 8px 14px; border-radius: 10px; border-bottom: 3px solid var(--maroon);
+  white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+}
+#lockHint {
+  position: fixed; left: 50%; top: calc(50% - 56px); transform: translateX(-50%);
+  background: var(--panel); color: #fff; padding: 8px 14px; border-radius: 10px;
+  font-size: 14px; pointer-events: none;
+}
+#speedo {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); text-align: center; font-size: 22px; font-weight: 700; min-width: 140px;
+}
+#keys {
+  position: fixed; left: 12px; bottom: 12px; font-size: 12px; opacity: .85; max-width: calc(100vw - 24px);
+}
+#keys b { color: var(--gold); }
+
+/* ---------- Toast & fade ---------- */
+#toast {
+  position: fixed; top: calc(110px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  background: rgba(158, 58, 36, .95); color: #fff; padding: 10px 16px; border-radius: 10px;
+  font-weight: 600; font-size: 14px; max-width: 90vw; text-align: center;
+  opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 5;
+}
+#toast.show { opacity: 1; }
+#toast.good { background: rgba(46, 110, 74, .95); }
+#fade {
+  position: fixed; inset: 0; background: #0b1820; opacity: 0; pointer-events: none;
+  transition: opacity .45s; z-index: 8;
+}
+#fade.on { opacity: 1; }
+
+/* ---------- Memancing ---------- */
+#fishMsg {
+  position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  font-size: 16px; font-weight: 700; text-align: center; max-width: 90vw;
+}
+#fishMsg.bite { background: var(--maroon); animation: pulse .35s infinite alternate; }
+@keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
+
+#reel {
+  position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+  display: flex; gap: 10px; align-items: flex-end;
+}
+#meter {
+  position: relative; width: 40px; height: 260px; border-radius: 12px;
+  background: linear-gradient(#1b5f78, #0f3a4c); border: 3px solid var(--cream); overflow: hidden;
+}
+#zone {
+  position: absolute; left: 0; right: 0; background: rgba(120, 220, 120, .55);
+  border-top: 2px solid #b9f5b9; border-bottom: 2px solid #b9f5b9;
+}
+#hookMark {
+  position: absolute; left: 4px; right: 4px; height: 8%; border-radius: 6px;
+  background: var(--gold); box-shadow: 0 0 8px rgba(255, 210, 80, .9);
+}
+#progWrap {
+  width: 14px; height: 260px; border-radius: 8px; background: rgba(0,0,0,.4);
+  border: 2px solid var(--cream); display: flex; align-items: flex-end; overflow: hidden;
+}
+#progBar { width: 100%; height: 30%; background: linear-gradient(var(--gold), var(--maroon)); }
+#fishCancel { position: fixed; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+/* ---------- Kontrol sentuh ---------- */
+#stick {
+  position: fixed; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.45); touch-action: none;
+}
+#knob {
+  position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  border-radius: 50%; background: rgba(255,255,255,.7);
+}
+.round { width: 72px; height: 72px; border-radius: 50%; font-size: 24px; padding: 0; }
+#actBtn { position: fixed; right: 24px; bottom: calc(36px + env(safe-area-inset-bottom)); }
+#hintBtn { position: fixed; right: 108px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 52px; height: 52px; font-size: 20px; }
+
+/* ---------- Tombol ---------- */
+button {
+  font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 16px;
+  background: var(--maroon); color: #fff; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 0 var(--maroon-dark);
+}
+button.secondary { background: var(--wood); box-shadow: 0 3px 0 #4a2f17; }
+button:active { transform: translateY(2px); box-shadow: none; }
+button:disabled { opacity: .5; cursor: wait; }
+
+/* ---------- Overlay & kartu ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 10; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(18, 28, 38, .5);
+}
+.card {
+  background: var(--cream); width: 100%; max-width: 460px; max-height: 90vh; overflow: auto;
+  border-radius: 16px; padding: 22px; border-top: 6px solid var(--maroon);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  /* motif garis sarung Bugis di sudut kartu */
+  background-image: repeating-linear-gradient(90deg, rgba(158,58,36,.08) 0 6px, transparent 6px 14px);
+  background-size: 100% 6px; background-repeat: no-repeat; background-position: bottom;
+}
+.card h1 { margin: 0 0 4px; font-size: 26px; }
+.card h2 { margin: 0 0 10px; font-size: 20px; }
+.card .sub { color: #8a5a2e; font-weight: 600; margin-bottom: 12px; font-size: 14px; }
+.card p { line-height: 1.5; margin: 0 0 12px; font-size: 15px; color: var(--ink-soft); }
+.card ul { padding-left: 18px; margin: 0 0 14px; line-height: 1.5; font-size: 14px; color: var(--ink-soft); }
+.row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.stars { font-size: 40px; color: var(--gold); letter-spacing: 4px; margin: 4px 0 8px; }
+.fish-icon { font-size: 54px; text-align: center; }
+.weight { font-weight: 700; color: var(--maroon) !important; }
+
+@media (max-width: 600px) {
+  #objective { max-width: calc(100vw - 24px); }
+  #stats { top: auto; bottom: calc(160px + env(safe-area-inset-bottom)); left: 12px; right: auto; max-width: none; justify-content: flex-start; }
+  #toast { top: calc(130px + env(safe-area-inset-top)); }
+  #meter, #progWrap { height: 200px; }
+}
+
+/* ---------- Jendela papan informasi (di dalam rumah) ---------- */
+.info-card { max-width: 600px; border-top-color: var(--gold); }
+.info-card h2 { color: var(--maroon); font-size: 22px; }
+#infoBody p { font-size: 16px; line-height: 1.65; }
+#infoBody p:first-child::first-letter {
+  font-size: 2.4em; float: left; line-height: 1; margin: 2px 6px 0 0;
+  color: var(--maroon); font-weight: 700;
+}
+
+/* ---------- Tautan ke Galeri Aset 3D ---------- */
+.btn-link {
+  font-weight: 700; border-radius: 10px; padding: 10px 16px; text-decoration: none;
+  background: var(--wood); color: #fff; box-shadow: 0 3px 0 #4a2f17;
+}
+.btn-link:active { transform: translateY(2px); box-shadow: none; }

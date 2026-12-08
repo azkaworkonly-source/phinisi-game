@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galeri Aset 3D</title>
+  <link rel="stylesheet" href="css/gallery.css">
+</head>
+<body>
+  <header>
+    <div>
+      <div class="kicker">Phinisi Tana Beru</div>
+      <h1>Galeri Aset 3D</h1>
+    </div>
+    <div class="head-actions">
+      <button id="allBtn" class="secondary">⬇ Unduh Semua (.glb)</button>
+      <a href="index.html" class="btn">◂ Kembali ke Game</a>
+    </div>
+  </header>
+
+  <main>
+    <nav id="list" aria-label="Daftar model"></nav>
+
+    <section id="viewer">
+      <div id="stage"></div>
+
+      <div id="tools">
+        <button id="rotBtn" class="tool on" title="Putar otomatis">⟳ Putar</button>
+        <button id="wireBtn" class="tool" title="Tampilkan kerangka">▦ Kerangka</button>
+        <button id="shotBtn" class="tool" title="Simpan gambar PNG untuk slide">📷 Gambar</button>
+        <button id="glbBtn" class="tool primary" title="Unduh model ini">⬇ .glb</button>
+      </div>
+
+      <div id="info">
+        <h2 id="mName">Memuat…</h2>
+        <p id="mDesc"></p>
+        <div id="mStats"></div>
+      </div>
+
+      <div id="hint">Seret untuk memutar · scroll / cubit untuk zoom · klik kanan untuk menggeser</div>
+      <div id="status"></div>
+    </section>
+  </main>
+
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    Object.assign(window, { THREE, OrbitControls, GLTFExporter, RoomEnvironment });
+
+    for (const f of ['js/models.js', 'js/gallery.js']) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = f; s.onload = resolve; s.onerror = () => reject(f);
+        document.body.appendChild(s);
+      }).catch(f => { document.getElementById('mName').textContent = 'Gagal memuat ' + f; });
+    }
+  </script>
+</body>
+</html>
